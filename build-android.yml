@@ -1,0 +1,143 @@
+name: Buduj aplikację kierowcy (APK)
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ikony (z ikona.png albo rysowane)
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image, ImageDraw
+          src = next((p for p in ("ikona.png", "ikony/ikona-512.png") if os.path.exists(p)), None)
+          if src:
+              img = Image.open(src).convert("RGBA")
+          else:
+              img = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+              d.rounded_rectangle((0, 0, 511, 511), 110, fill=(225, 29, 42, 255))
+              d.rounded_rectangle((90, 190, 300, 330), 18, fill="white"); d.polygon([(310, 220), (380, 220), (425, 275), (425, 330), (310, 330)], fill="white")
+              for cx in (160, 360): d.ellipse((cx - 38, 310, cx + 38, 386), fill=(15, 23, 42, 255))
+          M = "android-icons"
+          for dn, n in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+              os.makedirs(f"{M}/mipmap-{dn}", exist_ok=True)
+              for f in ("ic_launcher.png", "ic_launcher_round.png"):
+                  img.resize((n, n), Image.LANCZOS).save(f"{M}/mipmap-{dn}/{f}")
+              fg = Image.new("RGBA", (int(n * 2.25),) * 2, (0, 0, 0, 0)); ic = img.resize((int(n * 1.4),) * 2, Image.LANCZOS)
+              fg.alpha_composite(ic, ((fg.width - ic.width) // 2,) * 2); fg.save(f"{M}/mipmap-{dn}/ic_launcher_foreground.png")
+          os.makedirs(f"{M}/values", exist_ok=True)
+          open(f"{M}/values/ic_launcher_background.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B1220</color>\n</resources>\n')
+          print("Ikony gotowe.")
+          PY
+
+      - name: Przygotuj projekt Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/
+          for f in manifest.json sw.js; do [ -f "$f" ] && cp "$f" www/ || true; done
+          [ -d ikony ] && cp -r ikony www/ || true
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "SF Kierowca" pl.spedycjaflota.kierowca --web-dir www
+          echo '{"appId":"pl.spedycjaflota.kierowca","appName":"SF Kierowca","webDir":"www"}' > capacitor.config.json
+          rm -f capacitor.config.ts
+          npx cap add android
+          python3 - <<'PY'
+          import re, glob
+          man = "android/app/src/main/AndroidManifest.xml"
+          s = open(man).read()
+          perms = ('<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+                   '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n'
+                   '    <uses-permission android:name="android.permission.VIBRATE" />\n')
+          s = s.replace("</manifest>", "    " + perms + "</manifest>")
+          share = ('\n            <intent-filter>\n                <action android:name="android.intent.action.SEND" />\n'
+                   '                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>')
+          i = s.index("</intent-filter>") + len("</intent-filter>")
+          s = s[:i] + share + s[i:]
+          open(man, "w").write(s)
+          # odbiór pinezek z WhatsApp: „Udostępnij” → SF Kierowca
+          path = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)[0]
+          pkg = re.search(r"package ([\w.]+);", open(path).read()).group(1)
+          open(path, "w").write(f"""package {pkg};
+
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import com.getcapacitor.BridgeActivity;
+          import org.json.JSONObject;
+
+          public class MainActivity extends BridgeActivity {{
+              @Override
+              public void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  share(getIntent(), 2500);
+              }}
+              @Override
+              protected void onNewIntent(Intent intent) {{
+                  super.onNewIntent(intent);
+                  share(intent, 300);
+              }}
+              private void share(Intent intent, int delay) {{
+                  if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+                  String t = intent.getStringExtra(Intent.EXTRA_TEXT);
+                  String s = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                  final String txt = ((s != null ? s + " " : "") + (t != null ? t : "")).trim();
+                  if (txt.isEmpty()) return;
+                  new Handler(Looper.getMainLooper()).postDelayed(() -> {{
+                      if (getBridge() != null && getBridge().getWebView() != null)
+                          getBridge().getWebView().evaluateJavascript("window.sfShare&&window.sfShare(" + JSONObject.quote(txt) + ")", null);
+                  }}, delay);
+              }}
+          }}
+          """.replace("\n          ", "\n"))
+          print("Manifest i MainActivity gotowe")
+          PY
+          grep -n "permission\|SEND" android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: Ikona aplikacji
+        run: |
+          cp -r android-icons/mipmap-* android/app/src/main/res/
+          cp android-icons/values/ic_launcher_background.xml android/app/src/main/res/values/ || true
+
+      - name: Zbuduj APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../SF_Kierowca.apk
+
+      - name: Wyślij APK (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SF-Kierowca-Android
+          path: SF_Kierowca.apk
+
+      - name: Dołącz APK do wydania (Release)
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SF_Kierowca.apk

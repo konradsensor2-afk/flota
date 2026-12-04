@@ -1,0 +1,22 @@
+SF KIEROWCA – aplikacja na Androida (GitHub → APK)
+==================================================
+ 1. Rozpakuj SF_Kierowca_GitHub_Android.zip.
+ 2. GitHub → New repository (np. sf-kierowca) → „uploading an existing file”.
+ 3. Zaznacz wszystko w rozpakowanym folderze (Ctrl+A), przeciągnij na stronę → Commit changes.
+ 4. Actions → „Buduj aplikację kierowcy (APK)” → Run workflow.
+ 5. Po ok. 5 min: zielone zadanie → Artifacts → SF-Kierowca-Android → SF_Kierowca.apk.
+ 6. Wyślij APK kierowcom (WhatsApp / e-mail). Instalacja: otwórz plik → zezwól na instalację.
+
+Z telefonu (wklejanie): wgraj index.html, potem Add file → Create new file →
+nazwa: .github/workflows/build-android.yml → wklej treść z WKLEJ_build-android.yml.txt → Commit.
+
+Bez APK: kierowca może otworzyć aplikację na Waszej stronie: .../kierowca.html
+(w Chrome ⋮ → „Zainstaluj aplikację”). Wtedy też działa „Udostępnij” pinezki z WhatsApp.
+
+PIERWSZE URUCHOMIENIE U KIEROWCY
+ 1. Wkleja KOD FIRMY (SFK1-…) – spedytor kopiuje go w programie: Kierowcy na żywo → „📱 Kod dla kierowców”.
+ 2. „Utwórz konto”: imię, telefon, nr auta, login, hasło.
+ 3. Spedytor w programie (Kierowcy na żywo) klika „✔ Przyjmij” i wybiera, który to kierowca z kartoteki.
+ 4. Kierowca loguje się i zgłasza: Jazda, Młotki, Dyspozycja, Pauza, Odpoczynek, Na załadunku,
+    Załadowany, Na rozładunku, Rozładowany, Tankowanie, Problem, Koniec pracy.
+ 5. Pinezka z WhatsApp: w WhatsApp przytrzymaj lokalizację → Udostępnij → „SF Kierowca” → przycisk „Nawiguj”.

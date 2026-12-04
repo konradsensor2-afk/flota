@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Spedycja Flota – Kierowca</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikony/ikona-192.png">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<style>
+:root{--bg:#0b1220;--card:#121c2e;--card2:#18243a;--line:rgba(255,255,255,.08);--ink:#eef2ff;--mut:#8f9bb5;--red:#e11d2a;--blue:#2563eb;--ok:#16a34a;--warn:#f59e0b;--fs:16px;--r:18px}
+body.light{--bg:#f1f5f9;--card:#ffffff;--card2:#eef2f7;--line:rgba(15,23,42,.1);--ink:#0f172a;--mut:#64748b}
+body.big{--fs:18.5px}body.huge{--fs:21px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#e11d2a,#7f1d1d);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(225,29,42,.35)}
+.hdr h1{font-size:1.05em;margin:0}.mut{color:var(--mut);font-size:.82em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:5px}.dot.off{background:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:.78em;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 10px}
+.now{display:flex;align-items:center;gap:14px}
+.now .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none}
+.now b{font-size:1.35em;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.st{border-radius:16px;padding:12px 6px;background:var(--card2);border:1px solid var(--line);text-align:center;font-weight:700;font-size:.86em;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
+.st span{font-size:1.9em;line-height:1}
+.st:active{transform:scale(.96)}
+.st.on{color:#fff;border-color:transparent}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92em}.kv .k{color:var(--mut)}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;font-weight:800;text-align:center;background:var(--card2);border:1px solid var(--line)}
+a.btn{text-decoration:none;color:inherit}
+.btn.pri{background:var(--red);color:#fff;border:0}.btn.blue{background:var(--blue);color:#fff;border:0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);margin:4px 0 10px}
+label{font-size:.85em;color:var(--mut)}
+.tabs{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border-radius:11px;font-weight:700;color:var(--mut)}.tabs button.on{background:var(--red);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;font-size:.72em;color:var(--mut);gap:2px;position:relative;min-width:64px}
+.nav button span{font-size:1.5em}.nav button.on{color:var(--red)}
+.badge{position:absolute;top:-4px;right:10px;background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:800}
+.zl{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.zl.on{border:2px solid var(--red)}
+.pt{display:flex;gap:10px;margin:8px 0}.pt i{font-style:normal;font-size:1.3em}
+.msg{border-left:4px solid var(--blue);background:var(--card2);border-radius:0 12px 12px 0;padding:10px;margin-bottom:8px}
+.msg.new{border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.big2{font-size:1.6em;font-weight:900}
+.prog{height:8px;border-radius:5px;background:var(--card2);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b,#dc2626)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.sw select{width:auto;margin:0}.sw input[type=checkbox]{width:22px;height:22px;margin:0}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:92vw;max-width:460px;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="nav hide" id="nav">
+  <button data-v="status" class="on"><span>🚛</span><i data-t="n_status">Status</i></button>
+  <button data-v="zlecenia"><span>📦</span><i data-t="n_orders">Zlecenia</i></button>
+  <button data-v="wiad"><span>💬</span><i data-t="n_msg">Wiadomości</i><b class="badge hide" id="bdg">0</b></button>
+  <button data-v="ust"><span>⚙️</span><i data-t="n_set">Ustawienia</i></button>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem('sfk:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sfk:'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('sfk:'+k)}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=Object.assign({theme:'dark',size:'norm',lang:'pl',gps:60,auto:1,snd:1,vib:1,conf:0,wake:1},LS.get('pref',{}));
+/* ---------- języki ---------- */
+const TX={pl:{},en:{n_status:'Status',n_orders:'Orders',n_msg:'Messages',n_set:'Settings',now:'Current status',since:'since',work:'Working time (tachograph)',order:'Order',other:'Other',drive:'Driving',hammers:'Other work',avail:'Availability',brk:'Break',rest:'Rest',atload:'At loading',loaded:'Loaded',atunl:'At unloading',unloaded:'Unloaded',fuel:'Refuelling',prob:'Problem',end:'End of work',today:'Driving today',tobreak:'Until break',nav:'Navigate',load:'Loading',unload:'Unloading',goods:'Goods',noorders:'No orders assigned yet. The dispatcher will assign them in the program.',nomsg:'No messages.',sent:'Sent to dispatcher',offline:'No signal – will send later',choose:'Active order'},
+ ua:{n_status:'Статус',n_orders:'Замовлення',n_msg:'Повідомлення',n_set:'Налаштування',now:'Поточний статус',since:'від',work:'Робочий час (тахограф)',order:'Замовлення',other:'Інше',drive:'Їзда',hammers:'Інша робота',avail:'Готовність',brk:'Пауза',rest:'Відпочинок',atload:'На завантаженні',loaded:'Завантажено',atunl:'На розвантаженні',unloaded:'Розвантажено',fuel:'Заправка',prob:'Проблема',end:'Кінець роботи',today:'Їзда сьогодні',tobreak:'До паузи',nav:'Навігація',load:'Завантаження',unload:'Розвантаження',goods:'Вантаж',noorders:'Ще немає призначених замовлень.',nomsg:'Немає повідомлень.',sent:'Надіслано диспетчеру',offline:'Немає зв’язку – надішлю пізніше',choose:'Активне замовлення'}};
+const PL={n_status:'Status',n_orders:'Zlecenia',n_msg:'Wiadomości',n_set:'Ustawienia',now:'Aktualny status',since:'od',work:'Czas pracy (tachograf)',order:'Zlecenie',other:'Inne',drive:'Jazda',hammers:'Młotki – inna praca',avail:'Dyspozycja',brk:'Pauza',rest:'Odpoczynek',atload:'Na załadunku',loaded:'Załadowany',atunl:'Na rozładunku',unloaded:'Rozładowany',fuel:'Tankowanie',prob:'Problem / awaria',end:'Koniec pracy',today:'Jazda dziś',tobreak:'Do pauzy',nav:'Nawiguj',load:'Załadunek',unload:'Rozładunek',goods:'Towar',noorders:'Nie masz jeszcze przypisanych zleceń. Spedytor przypisze je w programie.',nomsg:'Brak wiadomości.',sent:'Wysłano do spedycji',offline:'Brak zasięgu – wyślę później',choose:'Aktywne zlecenie'};
+const t=k=>(TX[P.lang]||{})[k]||PL[k]||k;
+const ST={jazda:['🚛','drive','#2563eb'],mlotki:['⚒️','hammers','#9333ea'],dyspo:['⏳','avail','#64748b'],pauza:['☕','brk','#d97706'],odpoczynek:['🛏️','rest','#0284c7'],
+ nazal:['📥','atload','#0d9488'],zaladowany:['✅','loaded','#16a34a'],naroz:['📤','atunl','#0d9488'],rozladowany:['🏁','unloaded','#15803d'],tankowanie:['⛽','fuel','#0891b2'],problem:['⚠️','prob','#dc2626'],koniec:['🏠','end','#475569']};
+/* ---------- stan ---------- */
+let F=LS.get('firma',null),U=LS.get('user',null),DATA=LS.get('data',{zlecenia:[],kierowca:{},firma:{}}),WIAD=LS.get('wiad',[]),Q=LS.get('queue',[]);
+let CUR=LS.get('cur',{typ:'',od:0,zid:''}),LOG=LS.get('log',[]),view='status',online=true,GPS={lat:null,lon:null,spd:null,t:0};
+const DEMO=()=>F&&F.f==='DEMO';
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function buzz(){if(P.vib&&navigator.vibrate)navigator.vibrate(60);if(P.snd)try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=740;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.start();o.stop(a.currentTime+.16)}catch(e){}}
+function applyPref(){document.body.classList.toggle('light',P.theme==='light'||(P.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches));document.body.classList.toggle('big',P.size==='big');document.body.classList.toggle('huge',P.size==='huge');
+ $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.documentElement.lang=P.lang==='ua'?'uk':P.lang}
+/* ---------- serwer (Chmura Google firmy) ---------- */
+async function api(akcja,d={}){if(DEMO())return demoApi(akcja,d);const body=JSON.stringify({akcja,f:F.f,login:U&&U.login,tok:U&&U.tok,...d});
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),25000);try{const r=await fetch(F.u,{method:'POST',body,signal:c.signal});const j=await r.json();online=true;return j}catch(e){online=false;throw new Error('offline')}finally{clearTimeout(tm);hdrDot()}}
+function parseKod(k){k=String(k||'').trim();const m=k.match(/SFK1-[A-Za-z0-9+/=]+/);if(!m)throw new Error('To nie jest kod firmy (zaczyna się od SFK1-)');if(m[0]==='SFK1-DEMO')return{u:'',f:'DEMO',n:'Firma pokazowa',t:''};
+ return JSON.parse(decodeURIComponent(escape(atob(m[0].slice(5)))))}
+/* ---------- kolejka zgłoszeń (działa bez zasięgu) ---------- */
+async function flush(){while(Q.length){const e=Q[0];try{const j=await api('k_status',e);if(j.blad==='sesja')return logout(true);if(j.wiad)gotMsgs(j.wiad);Q.shift();LS.set('queue',Q)}catch(x){return}}}
+function setStatus(typ,uw=''){if(P.conf&&!confirm(t(ST[typ][1])+'?'))return;const ev={typ,zid:CUR.zid||actZid(),uw,lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,t:Date.now(),auto:DATA.kierowca.pojazd||''};
+ if(['jazda','mlotki','dyspo','pauza','odpoczynek','koniec'].includes(typ)||!CUR.typ){LOG.push({typ,t:ev.t});LOG=LOG.filter(l=>Date.now()-l.t<36*3600000);LS.set('log',LOG)}
+ if(['jazda','mlotki','dyspo','pauza','odpoczynek','koniec','nazal','naroz'].includes(typ))CUR={typ,od:ev.t,zid:ev.zid};else CUR={...CUR,last:typ,lastT:ev.t,zid:ev.zid};
+ if(typ==='zaladowany'||typ==='rozladowany'){const z=DATA.zlecenia.find(z=>z.id===ev.zid);if(z)z.status=typ==='zaladowany'?3:4;LS.set('data',DATA);CUR={typ:'jazda',od:ev.t,zid:ev.zid,last:typ,lastT:ev.t}}
+ LS.set('cur',CUR);Q.push(ev);LS.set('queue',Q);buzz();render();flush().then(()=>toast(Q.length?t('offline'):'✔ '+t('sent')))}
+/* ---------- dane i wiadomości ---------- */
+function gotMsgs(w){const stare=WIAD.length;WIAD=w||[];LS.set('wiad',WIAD);const nowe=WIAD.filter(m=>!m.czyt).length;const b=$('#bdg');b.textContent=nowe;b.classList.toggle('hide',!nowe);
+ if(WIAD.length>stare&&stare>=0&&nowe){buzz();toast('💬 '+(WIAD[WIAD.length-1].tekst||'').slice(0,60))}if(view==='wiad')render()}
+async function refresh(){if(!U||!U.tok)return;try{const j=await api('k_dane',{lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,auto:DATA.kierowca&&DATA.kierowca.pojazd});if(j.blad==='sesja')return logout(true);if(!j.ok)return;
+  DATA={zlecenia:j.zlecenia||[],kierowca:j.kierowca||{},firma:j.firma||{}};LS.set('data',DATA);gotMsgs(j.wiad);await flush();if(['status','zlecenia'].includes(view))render()}catch(e){}}
+const actZid=()=>{const z=DATA.zlecenia.find(z=>z.status===3)||DATA.zlecenia.find(z=>z.status===2);return z?z.id:''};
+/* ---------- czas pracy (z własnych zgłoszeń) ---------- */
+function jazdaStat(){const now=Date.now(),start=new Date().setHours(0,0,0,0);let dzis=0,ciag=0;const L=LOG.concat([{typ:'_',t:now}]);
+ for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],d=b.t-a.t;if(a.typ==='jazda'){dzis+=Math.max(0,b.t-Math.max(a.t,start));ciag+=d}else if((a.typ==='pauza'||a.typ==='odpoczynek'||a.typ==='koniec')&&d>=45*60000)ciag=0}
+ return{dzis:dzis/60000,ciag:ciag/60000}}
+const hm=m=>`${Math.floor(m/60)}:${String(Math.floor(m%60)).padStart(2,'0')}`;
+const since=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<60?m+' min':hm(m)+' h'};
+/* ---------- GPS ---------- */
+let wid=null,lastSend=0,fast=0;
+function gpsStart(){if(!navigator.geolocation||wid!=null)return;wid=navigator.geolocation.watchPosition(p=>{GPS={lat:p.coords.latitude,lon:p.coords.longitude,spd:p.coords.speed!=null?p.coords.speed*3.6:null,t:Date.now()};
+  if(U&&U.tok&&CUR.typ!=='koniec'&&Date.now()-lastSend>P.gps*1000){lastSend=Date.now();api('k_poz',{lat:GPS.lat,lon:GPS.lon,spd:GPS.spd,auto:DATA.kierowca.pojazd}).then(j=>{if(j&&j.wiad)gotMsgs(j.wiad)}).catch(()=>{})}
+  if(P.auto&&GPS.spd!=null){if(GPS.spd>15&&CUR.typ!=='jazda'){if(!fast)fast=Date.now();else if(Date.now()-fast>90000){fast=0;toast('🚛 '+t('drive')+' – auto');setStatus('jazda')}}else fast=0}
+  if(view==='status')hdrDot()},()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+let wake=null;async function keepAwake(){try{if(P.wake&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();refresh()}});
+addEventListener('online',()=>{flush();refresh()});
+/* ---------- ekrany ---------- */
+const LOGO='<div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V7h11v9"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div>';
+function hdr(){return`<div class="hdr">${LOGO}<div style="flex:1;min-width:0"><h1>${esc(DATA.kierowca.imie||U.imie||U.login)}</h1><div class="mut" id="hdrSub"></div></div></div>`}
+function hdrDot(){const e=$('#hdrSub');if(e)e.innerHTML=`<span class="dot ${online&&!Q.length?'':'off'}"></span>${esc(F.n||DATA.firma.nazwa||'')}${DATA.kierowca.pojazd?' · '+esc(DATA.kierowca.pojazd):''}${GPS.spd!=null?' · '+Math.round(GPS.spd)+' km/h':''}${Q.length?' · ⏳ '+Q.length:''}`}
+function stBtn(k){const[i,n,c]=ST[k],on=CUR.typ===k;return`<button class="st ${on?'on':''}" style="${on?'background:'+c:''}" data-s="${k}"><span>${i}</span>${t(n)}</button>`}
+function render(){applyPref();const a=$('#app');
+ if(!F)return a.innerHTML=`<div class="hdr">${LOGO}<div><h1>Spedycja Flota – Kierowca</h1><div class="mut">Połącz się ze swoją firmą</div></div></div>
+  <div class="card"><h2>Kod firmy</h2><div class="mut" style="margin-bottom:8px">Kod dostaniesz od spedytora (SMS / WhatsApp). Zaczyna się od <b>SFK1-</b>.</div><textarea id="kod" rows="3" placeholder="SFK1-…"></textarea><button class="btn pri" id="kodOk">Połącz z firmą</button></div>
+  <div class="card"><button class="btn" id="demoBtn">👀 Wypróbuj bez firmy (pokaz)</button></div>`,bindStart();
+ $('#nav').classList.toggle('hide',!(U&&U.tok));
+ if(!U||!U.tok)return a.innerHTML=`<div class="hdr">${LOGO}<div><h1>${esc(F.n||'Twoja firma')}</h1><div class="mut">Spedycja Flota – Kierowca</div></div></div>${U&&U.stan==='czeka'?`<div class="card" style="border-color:var(--warn)"><h2>Konto czeka na akceptację</h2><div>Spedytor musi przyjąć Twoje konto w programie (Kierowcy na żywo). Sprawdzam co 30 sekund…</div><div class="mut" style="margin-top:6px">Login: <b>${esc(U.login)}</b></div><br><button class="btn" id="chk">Sprawdź teraz</button></div>`:''}
+  <div class="tabs"><button class="${U&&U.reg?'':'on'}" data-tab="in">Zaloguj</button><button class="${U&&U.reg?'on':''}" data-tab="reg">Utwórz konto</button></div>
+  <div class="card" id="fIn" ${U&&U.reg?'hidden':''}><label>Login</label><input id="l1" autocomplete="username" autocapitalize="none" value="${esc(U?U.login:'')}"><label>Hasło</label><input id="h1" type="password" autocomplete="current-password"><button class="btn pri" id="inOk">Zaloguj</button></div>
+  <div class="card" id="fReg" ${U&&U.reg?'':'hidden'}><label>Imię i nazwisko</label><input id="r1" autocomplete="name"><label>Telefon</label><input id="r2" type="tel" autocomplete="tel"><label>Nr rejestracyjny auta (jeśli znasz)</label><input id="r3" autocapitalize="characters">
+   <label>Login (bez spacji)</label><input id="r4" autocapitalize="none" autocomplete="username"><label>Hasło (min. 4 znaki)</label><input id="r5" type="password" autocomplete="new-password"><label>Powtórz hasło</label><input id="r6" type="password" autocomplete="new-password">
+   <button class="btn pri" id="regOk">Utwórz konto i wyślij do spedycji</button></div>
+  <button class="btn" id="zmF">Zmień firmę</button><div class="mut" id="err" style="margin-top:10px;color:#f87171"></div>`,bindLogin();
+ hdrDot();
+ if(view==='status'){const[i,n,c]=ST[CUR.typ]||['•','—','#475569'];const js=jazdaStat(),left=Math.max(0,270-js.ciag);const z=DATA.zlecenia.find(z=>z.id===(CUR.zid||actZid()));
+  a.innerHTML=hdr()+`<div class="card"><div class="now"><div class="ic" style="background:${c}">${i}</div><div><div class="mut">${t('now')}</div><b>${CUR.typ?t(n):'—'}</b><div class="mut">${CUR.od?t('since')+' '+since(CUR.od):''}${CUR.last?' · '+t(ST[CUR.last][1])+' '+since(CUR.lastT):''}</div></div></div>
+   <div class="row" style="margin-top:12px"><div><div class="mut">${t('today')}</div><div class="big2">${hm(js.dzis)}</div></div><div><div class="mut">${t('tobreak')}</div><div class="big2" style="color:${left<30?'#f87171':left<60?'#fbbf24':''}">${left<=0?'PAUZA!':hm(left)}</div></div></div><div class="prog"><i style="width:${Math.min(100,js.ciag/270*100)}%"></i></div></div>
+  <div class="card"><h2>${t('work')}</h2><div class="grid">${['jazda','mlotki','dyspo','pauza','odpoczynek','koniec'].map(stBtn).join('')}</div></div>
+  <div class="card"><h2>${t('order')}${z?' · '+esc(z.nr):''}</h2>${z?`<div class="mut" style="margin-bottom:10px">📥 ${esc(z.zal&&z.zal.adres)} → 📤 ${esc(z.roz&&z.roz.adres)}</div>`:`<div class="mut" style="margin-bottom:10px">${t('noorders')}</div>`}
+   <div class="grid two">${['nazal','zaladowany','naroz','rozladowany'].map(stBtn).join('')}</div></div>
+  <div class="card"><h2>${t('other')}</h2><div class="grid two">${['tankowanie','problem'].map(stBtn).join('')}</div></div>`;
+  $$('.st').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='problem'){const u=prompt('Co się stało? (np. awaria, korek, kontrola)');if(u===null)return;return setStatus(s,u)}setStatus(s)})}
+ if(view==='zlecenia'){const L=DATA.zlecenia.slice().sort((a,b)=>(a.zal&&a.zal.data||'').localeCompare(b.zal&&b.zal.data||''));const az=CUR.zid||actZid();
+  a.innerHTML=hdr()+(L.length?L.map(z=>`<div class="zl ${z.id===az?'on':''}"><div class="row" style="justify-content:space-between"><b>📦 ${esc(z.nr)}</b><span class="mut">${['Nowe','Na giełdzie','Potwierdzone','W trasie','Rozładowane'][z.status]||''}</span></div>
+   <div class="pt"><i>📥</i><div><b>${t('load')}</b> ${esc(z.zal&&z.zal.data||'')} ${esc(z.zal&&z.zal.okno||'')}<div>${esc(z.zal&&z.zal.firma||'')}</div><div>${esc(z.zal&&z.zal.adres||'')}</div>${z.zal&&z.zal.ref?`<div class="mut">Ref: ${esc(z.zal.ref)}</div>`:''}</div></div>
+   <div class="pt"><i>📤</i><div><b>${t('unload')}</b> ${esc(z.roz&&z.roz.data||'')} ${esc(z.roz&&z.roz.okno||'')}<div>${esc(z.roz&&z.roz.firma||'')}</div><div>${esc(z.roz&&z.roz.adres||'')}</div></div></div>
+   ${z.towar?`<div class="mut">${t('goods')}: ${esc(z.towar)} ${esc(z.waga||'')}</div>`:''}${z.uwagi?`<div class="mut">📝 ${esc(z.uwagi)}</div>`:''}
+   <div class="row" style="margin-top:10px"><button class="btn blue" data-nav="${esc(z.status>=3?z.roz&&z.roz.adres:z.zal&&z.zal.adres)}">🧭 ${t('nav')}</button><button class="btn" data-act="${z.id}">${z.id===az?'✔ ':''}${t('choose')}</button></div></div>`).join(''):`<div class="card">${t('noorders')}</div>`)+
+   `<button class="btn" id="odsw">↻ Odśwież</button>`;
+  $$('[data-nav]').forEach(b=>b.onclick=()=>window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(b.dataset.nav),'_system'));
+  $$('[data-act]').forEach(b=>b.onclick=()=>{CUR.zid=b.dataset.act;LS.set('cur',CUR);render()});$('#odsw').onclick=()=>refresh().then(()=>toast('✔'))}
+ if(view==='wiad'){const ALL=WIAD.concat(LS.get('shared',[])).sort((a,b)=>b.t-a.t);a.innerHTML=hdr()+`<div class="card"><div class="mut">📍 Pinezka z WhatsApp: w WhatsApp przytrzymaj lokalizację → Udostępnij → „SF Kierowca”. Albo wklej link tutaj:</div><div class="row"><input id="pinIn" placeholder="link Google Maps / współrzędne"><button class="btn" id="pinAdd" style="flex:0 0 auto;width:auto">Dodaj</button></div></div>`+
+  (ALL.length?ALL.map(m=>`<div class="msg ${m.czyt?'':'new'}"><div class="mut">${new Date(m.t).toLocaleString()} ${m.od?'· '+esc(m.od):''}</div><div style="white-space:pre-wrap">${esc(m.tekst)}</div>${pinHtml(pinOf(m.tekst))}</div>`).join(''):`<div class="card">${t('nomsg')}</div>`)+
+   (DATA.firma.tel?`<a class="btn" href="tel:${esc(DATA.firma.tel)}">📞 Zadzwoń do spedycji</a>`:'');
+  $$('[data-go]').forEach(b=>b.onclick=()=>window.open(b.dataset.go,'_system'));
+  $('#pinAdd').onclick=()=>{const v=$('#pinIn').value.trim();if(!pinOf(v))return toast('Nie widzę tu pinezki ani linku mapy');const L=LS.get('shared',[]);L.push({t:Date.now(),tekst:v,od:'Dodane przeze mnie',czyt:true,lok:1});LS.set('shared',L);render()};
+  {const L=LS.get('shared',[]);if(L.some(m=>!m.czyt)){L.forEach(m=>m.czyt=true);LS.set('shared',L)}}
+  if(WIAD.some(m=>!m.czyt)){WIAD.forEach(m=>m.czyt=true);LS.set('wiad',WIAD);$('#bdg').classList.add('hide');api('k_przeczytane').catch(()=>{})}}
+ if(view==='ust'){const sel=(id,v,o)=>`<select id="${id}">${o.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`,ch=(id,v)=>`<input type="checkbox" id="${id}" ${v?'checked':''}>`;
+  a.innerHTML=hdr()+`<div class="card"><h2>Wygląd</h2>
+   <div class="sw">Motyw ${sel('pTheme',P.theme,[['dark','Ciemny (noc)'],['light','Jasny (dzień)'],['auto','Jak w telefonie']])}</div>
+   <div class="sw">Wielkość tekstu ${sel('pSize',P.size,[['norm','Normalny'],['big','Duży'],['huge','Bardzo duży']])}</div>
+   <div class="sw">Język ${sel('pLang',P.lang,[['pl','Polski'],['en','English'],['ua','Українська']])}</div></div>
+  <div class="card"><h2>Praca</h2>
+   <div class="sw">Wysyłaj pozycję GPS co ${sel('pGps',P.gps,[[30,'30 s'],[60,'1 min'],[120,'2 min'],[300,'5 min']])}</div>
+   <div class="sw">Sam ustaw „Jazda”, gdy ruszę ${ch('pAuto',P.auto)}</div>
+   <div class="sw">Pytaj przed wysłaniem statusu ${ch('pConf',P.conf)}</div>
+   <div class="sw">Dźwięk ${ch('pSnd',P.snd)}</div><div class="sw">Wibracja ${ch('pVib',P.vib)}</div><div class="sw">Nie wygaszaj ekranu ${ch('pWake',P.wake)}</div></div>
+  <div class="card"><h2>Konto</h2><div class="kv"><span class="k">Login</span><span>${esc(U.login)}</span><span class="k">Firma</span><span>${esc(F.n||DATA.firma.nazwa||'')}</span><span class="k">Auto</span><span>${esc(DATA.kierowca.pojazd||'—')} ${esc(DATA.kierowca.naczepa||'')}</span></div><br>
+   <button class="btn" id="out">Wyloguj</button></div><div class="mut" style="text-align:center">Spedycja Flota – Kierowca 1.0</div>`;
+  const save=()=>{Object.assign(P,{theme:$('#pTheme').value,size:$('#pSize').value,lang:$('#pLang').value,gps:+$('#pGps').value,auto:$('#pAuto').checked?1:0,conf:$('#pConf').checked?1:0,snd:$('#pSnd').checked?1:0,vib:$('#pVib').checked?1:0,wake:$('#pWake').checked?1:0});LS.set('pref',P);applyPref();keepAwake()};
+  $$('#app select,#app input').forEach(e=>e.onchange=()=>{save();if(e.id==='pLang'||e.id==='pSize'||e.id==='pTheme')render()});$('#out').onclick=()=>{if(confirm('Wylogować?'))logout()}}}
+function bindStart(){$('#kodOk').onclick=async()=>{try{const k=parseKod($('#kod').value);F=k;if(!DEMO()){const j=await api('k_firma');if(!j.ok)throw new Error(j.blad||'zły kod')}LS.set('firma',F);render()}catch(e){F=null;toast(e.message==='offline'?'Brak internetu':e.message)}};
+ $('#demoBtn').onclick=()=>{F={u:'',f:'DEMO',n:'Firma pokazowa'};LS.set('firma',F);render()}}
+function bindLogin(){$$('.tabs button').forEach(b=>b.onclick=()=>{U=Object.assign(U||{},{reg:b.dataset.tab==='reg'});render()});const err=m=>$('#err').textContent=m;
+ $('#zmF').onclick=()=>{if(confirm('Odłączyć od tej firmy?')){F=null;U=null;LS.del('firma');LS.del('user');render()}};
+ if($('#chk'))$('#chk').onclick=()=>tryLogin(U.login,U.pw);
+ $('#inOk').onclick=()=>tryLogin($('#l1').value.trim().toLowerCase(),$('#h1').value);
+ $('#regOk').onclick=async()=>{const d={imie:$('#r1').value.trim(),tel:$('#r2').value.trim(),auto:$('#r3').value.trim().toUpperCase(),login:$('#r4').value.trim().toLowerCase(),haslo:$('#r5').value};
+  if(d.imie.length<3)return err('Wpisz imię i nazwisko');if(!/^[a-z0-9._-]{3,30}$/.test(d.login))return err('Login: 3–30 znaków, bez spacji i polskich liter');if(d.haslo.length<4)return err('Hasło min. 4 znaki');if(d.haslo!==$('#r6').value)return err('Hasła się różnią');
+  try{const j=await api('k_rejestruj',d);if(!j.ok)return err(j.blad);U={login:d.login,pw:d.haslo,stan:'czeka',imie:d.imie};LS.set('user',U);render();toast('Konto wysłane do spedycji')}catch(e){err('Brak internetu – spróbuj za chwilę')}}}
+async function tryLogin(login,pw){try{const j=await api('k_zaloguj',{login,haslo:pw});if(!j.ok){$('#err').textContent=j.blad||'Błąd';return}
+  if(j.stan!=='ok'){U={login,pw,stan:j.stan};LS.set('user',U);render();if(j.stan==='blokada')$('#err').textContent='Spedycja odrzuciła to konto.';return}
+  U={login,tok:j.tok,imie:j.kierowca&&j.kierowca.imie};LS.set('user',U);DATA={zlecenia:j.zlecenia||[],kierowca:j.kierowca||{},firma:j.firma||{}};LS.set('data',DATA);buzz();toast('Witaj, '+(U.imie||login));view='status';render();gpsStart();keepAwake();refresh()}
+ catch(e){$('#err').textContent='Brak internetu – spróbuj za chwilę'}}
+function logout(ses){U=ses&&U?{login:U.login}:null;if(U)LS.set('user',U);else LS.del('user');Q=[];LS.set('queue',Q);render();if(ses)toast('Zaloguj się ponownie')}
+$$('.nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$$('.nav button').forEach(x=>x.classList.toggle('on',x===b));render();window.scrollTo(0,0)});
+/* ---------- pokaz bez firmy ---------- */
+function demoApi(akcja,d){const S=LS.get('demoSrv',{konta:{},wiad:[]});let r={ok:true};
+ if(akcja==='k_rejestruj'){S.konta[d.login]={h:d.haslo,imie:d.imie,stan:'czeka',t:Date.now()};r={ok:true,stan:'czeka'}}
+ else if(akcja==='k_zaloguj'){const k=S.konta[d.login];if(!k)r={ok:false,blad:'nie ma takiego konta (w pokazie załóż konto)'};else if(k.h!==d.haslo)r={ok:false,blad:'złe hasło'};
+  else{if(k.stan==='czeka'&&Date.now()-k.t>8000)k.stan='ok';r=k.stan!=='ok'?{ok:true,stan:k.stan}:{ok:true,stan:'ok',tok:'demo',...demoDane(k)}}}
+ else if(akcja==='k_dane'){r={ok:true,...demoDane(S.konta[U.login]||{}),wiad:S.wiad}}
+ else if(akcja==='k_status'){if(d.typ==='zaladowany'&&!S.wiad.some(w=>w.tekst.includes('Dzięki')))S.wiad.push({t:Date.now()+1,tekst:'Dzięki! Rozładunek jutro od 7:00, rampa 5. Dokumenty CMR zdjęcie w WhatsApp.',od:'Spedytor Anna'});r={ok:true,wiad:S.wiad}}
+ else if(akcja==='k_poz')r={ok:true,wiad:S.wiad};else if(akcja==='k_przeczytane'){S.wiad.forEach(w=>w.czyt=true)}
+ if(!S.wiad.length&&akcja==='k_dane')S.wiad.push({t:Date.now(),tekst:'Cześć! Masz nowe zlecenie ZL/2026/118 – załadunek jutro 8:00 w Poznaniu.',od:'Spedytor Anna'});
+ LS.set('demoSrv',S);return Promise.resolve(r)}
+function demoDane(k){const d=new Date(),f=n=>new Date(d.getTime()+n*864e5).toISOString().slice(0,10);
+ return{kierowca:{imie:k.imie||'Kierowca',pojazd:'PO 4521K',naczepa:'PO 7781N'},firma:{nazwa:'Firma pokazowa',tel:'+48600000000'},
+  zlecenia:[{id:'d1',nr:'ZL/2026/118',status:2,zal:{adres:'ul. Głogowska 210, 60-104 Poznań',data:f(1),okno:'08:00–10:00',firma:'Mebel-Pol Sp. z o.o.',ref:'ZAL-4471'},roz:{adres:'Industriestraße 12, 12099 Berlin',data:f(2),okno:'07:00–12:00',firma:'Wohnwelt GmbH'},towar:'Meble na paletach, 33 pal.',waga:'18 t'},
+   {id:'d2',nr:'ZL/2026/121',status:2,zal:{adres:'Rheinallee 5, 55120 Mainz',data:f(3),okno:'13:00',firma:'Weinhaus AG'},roz:{adres:'ul. Fabryczna 3, 50-224 Wrocław',data:f(4),firma:'Hurt-Wino'},towar:'Wino w kartonach',waga:'12 t'}]}}
+/* ---------- pinezki (Google Maps / WhatsApp / współrzędne) ---------- */
+function pinOf(txt){txt=String(txt||'');let m=txt.match(/[@=?&q](?:=)?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/)||txt.match(/(-?\d{1,2}\.\d{4,})\s*[, ]\s*(-?\d{1,3}\.\d{4,})/)||txt.match(/geo:(-?[\d.]+),(-?[\d.]+)/);
+ const link=(txt.match(/https?:\/\/[^\s]*(maps|goo\.gl|wa\.me|waze)[^\s]*/i)||[])[0]||'';if(m)return{lat:+m[1],lon:+m[2],link};if(link)return{link};return null}
+function pinHtml(p){if(!p)return'';const dest=p.lat!=null?p.lat+','+p.lon:'';const nav=dest?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+dest:p.link;
+ return`${dest?`<iframe src="https://maps.google.com/maps?q=${dest}&z=15&output=embed" style="width:100%;height:170px;border:0;border-radius:12px;margin-top:8px" loading="lazy" title="Pinezka"></iframe>`:''}
+  <div class="row" style="margin-top:8px"><button class="btn blue" data-go="${esc(nav)}">🧭 ${t('nav')}</button>${dest?`<button class="btn" data-go="https://waze.com/ul?ll=${dest}&navigate=yes">Waze</button>`:''}</div>`}
+/* ---------- odbiór z WhatsApp (Udostępnij → Spedycja Flota Kierowca) ---------- */
+(()=>{const q=new URLSearchParams(location.search);const txt=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join(' ').trim();
+ if(txt){const L=LS.get('shared',[]);L.push({t:Date.now(),tekst:txt,od:'Udostępnione (WhatsApp)',czyt:false,lok:1});LS.set('shared',L);history.replaceState(null,'',location.pathname);view='wiad';
+  setTimeout(()=>{$$('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='wiad'));toast('📍 Zapisano pinezkę z WhatsApp')},300)}})();
+window.sfShare=function(txt){if(!txt)return;const L=LS.get('shared',[]);L.push({t:Date.now(),tekst:String(txt),od:'Udostępnione (WhatsApp)',czyt:false,lok:1});LS.set('shared',L);if(U&&U.tok){view='wiad';$$('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='wiad'));render()}toast('📍 Zapisano pinezkę z WhatsApp')};
+/* ---------- start ---------- */
+(()=>{const h=new URLSearchParams(location.hash.slice(1)).get('kod');if(h&&!F){try{F=parseKod(h);LS.set('firma',F);history.replaceState(null,'',location.pathname)}catch(e){}}})();
+applyPref();render();if(U&&U.tok){gpsStart();keepAwake();refresh()}
+setInterval(()=>{if(U&&U.tok)refresh();else if(U&&U.stan==='czeka'&&U.pw&&F)tryLogin(U.login,U.pw)},30000);
+setInterval(()=>{if(view==='status'&&U&&U.tok&&!document.querySelector('dialog[open]'))render()},60000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
